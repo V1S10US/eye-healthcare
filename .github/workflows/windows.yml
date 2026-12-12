@@ -1,5 +1,10 @@
 name: Windows
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -10,14 +15,23 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      - name: Determine version
+        shell: pwsh
+        run: |
+          $version = '1.0.0'
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+[.][0-9]+[.][0-9]+$') { throw 'Expected vMAJOR.MINOR.PATCH' }
+            $version = $env:GITHUB_REF_NAME.Substring(1)
+          }
+          "APP_VERSION=$version" >> $env:GITHUB_ENV
       - run: dotnet build -c Release
       - run: dotnet test -c Release --no-build
-      - run: dotnet publish src/EyeHealthcare.App -c Release -r win-x64 --self-contained true -o artifacts/publish
-      - run: dotnet publish src/EyeHealthcare.App -c Debug -r win-x64 --self-contained true -o artifacts/demo
+      - run: dotnet publish src/EyeHealthcare.App -c Release -r win-x64 --self-contained true -p:Version=$env:APP_VERSION -o artifacts/publish
+      - run: dotnet publish src/EyeHealthcare.App -c Debug -r win-x64 --self-contained true -p:Version=$env:APP_VERSION -o artifacts/demo
       - run: Copy-Item installer/Demo.cmd,installer/Smoke.ps1 artifacts/demo
       - run: python installer/manifest.py
       - run: choco install nsis -y --no-progress
-      - run: '& "${env:ProgramFiles(x86)}\NSIS\makensis.exe" installer\Setup.nsi'
+      - run: '& "${env:ProgramFiles(x86)}\NSIS\makensis.exe" "/DAPP_VERSION=$env:APP_VERSION" installer\Setup.nsi'
       - uses: actions/upload-artifact@v4
         with:
           name: EyeHealthcare-win-x64
@@ -25,3 +39,45 @@ jobs:
             artifacts/EyeHealthcare-Setup.exe
             artifacts/demo/
             artifacts/publish/
+      - name: Prepare release files
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path release
+          Copy-Item artifacts/EyeHealthcare-Setup.exe release/
+          Compress-Archive -Path artifacts/publish/* -DestinationPath release/EyeHealthcare-win-x64.zip
+          Compress-Archive -Path artifacts/demo/* -DestinationPath release/EyeHealthcare-Demo.zip
+          Get-ChildItem release -File | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          } | Set-Content release/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: release-files
+          path: release/*
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: package
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: release
+      - name: Verify and publish
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Eye Healthcare $GITHUB_REF_NAME" \
+            --notes "Для установки на Windows x64 скачайте EyeHealthcare-Setup.exe. .NET включён. Установщик без цифровой подписи. Для запуска без установки используйте EyeHealthcare-win-x64.zip. В демоверсии запустите Demo.cmd. Работа экранов отдыха на реальных мониторах требует проверки." \
+            EyeHealthcare-Setup.exe EyeHealthcare-win-x64.zip EyeHealthcare-Demo.zip SHA256SUMS.txt

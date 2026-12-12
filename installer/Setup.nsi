@@ -1,6 +1,9 @@
 Unicode true
 !include "MUI2.nsh"
 !include "x64.nsh"
+!ifndef APP_VERSION
+  !define APP_VERSION "1.0.0"
+!endif
 Name "Eye Healthcare"
 OutFile "..\artifacts\EyeHealthcare-Setup.exe"
 RequestExecutionLevel user
@@ -41,7 +44,7 @@ Section
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  CreateShortcut "$SMPROGRAMS\Eye Healthcare.lnk" "$INSTDIR\EyeHealthcare.App.exe"
  WriteRegStr HKCU "${Key}" "DisplayName" "Eye Healthcare"
- WriteRegStr HKCU "${Key}" "DisplayVersion" "1.0.0"
+ WriteRegStr HKCU "${Key}" "DisplayVersion" "${APP_VERSION}"
  WriteRegStr HKCU "${Key}" "DisplayIcon" "$INSTDIR\EyeHealthcare.App.exe"
  WriteRegStr HKCU "${Key}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
