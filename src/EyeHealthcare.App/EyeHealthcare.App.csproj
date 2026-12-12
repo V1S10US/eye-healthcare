@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- WPF sets DPI awareness via the manifest before the WinForms tray is created. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <ApplicationIcon>Eye.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/EyeHealthcare.Core/EyeHealthcare.Core.csproj" />
+    <ProjectReference Include="../../src/EyeHealthcare.Windows/EyeHealthcare.Windows.csproj" />
+    <ProjectReference Include="../../src/EyeHealthcare.Storage/EyeHealthcare.Storage.csproj" />
+  </ItemGroup>
+</Project>

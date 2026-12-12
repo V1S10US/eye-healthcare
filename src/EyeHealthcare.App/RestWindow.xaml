@@ -1,0 +1,21 @@
+<Window x:Class="EyeHealthcare.App.RestWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" WindowStyle="None" ResizeMode="NoResize"
+ ShowInTaskbar="False" Topmost="True" Background="#081A20" Foreground="#ECFFFA" Title="Время отдыха">
+ <Viewbox StretchDirection="DownOnly" Margin="20">
+  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="600">
+   <Path Data="{StaticResource Eye}" Stroke="#8DE4C8" StrokeThickness="2" HorizontalAlignment="Center"/>
+   <TextBlock Text="ВРЕМЯ ОТДЫХА" Foreground="#95CDBF" FontWeight="SemiBold" FontSize="16" Margin="0,22,0,0" HorizontalAlignment="Center"/>
+   <TextBlock x:Name="Clock" FontSize="112" FontWeight="Light" HorizontalAlignment="Center"/>
+   <ProgressBar x:Name="Progress" Height="4" Width="270" Foreground="#83DCBD" Background="#254148" BorderThickness="0" Margin="0,8,0,30"/>
+   <TextBlock x:Name="Hint" Text="Посмотрите вдаль, встаньте и отдохните" FontSize="22" TextAlignment="Center"/>
+   <Button x:Name="Hold" Margin="0,64,0,8" HorizontalAlignment="Center" FontSize="15" Background="#183339"
+     Content="Экстренно прервать" PreviewMouseLeftButtonDown="StartMouse" PreviewMouseLeftButtonUp="StopMouse"
+     PreviewKeyDown="StartKey" PreviewKeyUp="StopKey"/>
+   <StackPanel x:Name="Confirm" Visibility="Collapsed" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,64,0,8">
+    <Button Content="Продолжить отдых" Click="Cancel"/>
+    <Button x:Name="Accept" Content="Прервать сейчас" Click="ExitRest" Background="#763D35" Margin="10,0,0,0"/>
+   </StackPanel>
+   <TextBlock x:Name="Help" Text="Удерживайте кнопку или пробел 5 секунд" Foreground="#A1BFBA" FontSize="14" TextAlignment="Center"/>
+  </StackPanel>
+ </Viewbox>
+</Window>

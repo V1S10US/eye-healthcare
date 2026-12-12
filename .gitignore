@@ -1,0 +1,7 @@
+.sdk/
+bin/
+obj/
+artifacts/
+.vs/
+*.user
+.DS_Store
